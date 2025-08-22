@@ -39,9 +39,28 @@ export const useProfile = (id?: string) => {
         });
         return response.data;
       },
+      onMutate: async (photo) => {
+        await queryClient.cancelQueries({ queryKey: PROFILE_QUERY_KEY.photos(id) });
+        const previousPhotos = queryClient.getQueryData<Photo[]>(PROFILE_QUERY_KEY.photos(id));
+        
+        const tempPhoto: Photo = {
+          id: `temp-${Date.now()}`,
+          url: URL.createObjectURL(photo),
+          isMain: false
+        };
+        
+        queryClient.setQueryData(PROFILE_QUERY_KEY.photos(id), (old: Photo[] | undefined) => {
+          if (!old) return [tempPhoto];
+          return [...old, tempPhoto];
+        });
+        return { previousPhotos };
+      },
+      onError: (_,photo,context) => {
+        queryClient.setQueryData(PROFILE_QUERY_KEY.photos(id), context?.previousPhotos);
+      },
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: PROFILE_QUERY_KEY.all,
+          queryKey: PROFILE_QUERY_KEY.photos(id),
         });
       },
     }
@@ -51,6 +70,30 @@ export const useProfile = (id?: string) => {
     mutationFn: async (id: string) => {
       const response = await agent.put(`/profiles/photo/${id}/main`);
       return response.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY.all });
+      await queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY.user() });
+    },
+  });
+
+
+  const { mutate: deletePhoto, isPending: isDeletingPhoto } = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await agent.delete(`/profiles/photo/${id}`);
+      return response.data;
+    },
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: PROFILE_QUERY_KEY.photos(id) });
+      const previousPhotos = queryClient.getQueryData<Photo[]>(PROFILE_QUERY_KEY.photos(id));
+      queryClient.setQueryData(PROFILE_QUERY_KEY.photos(id), (data: Photo[]) => {
+        if (!data) return [];
+        return data.filter((photo) => photo.id !== id);
+      });
+      return { previousPhotos };
+    },
+    onError: (_, id, context) => {
+      queryClient.setQueryData(PROFILE_QUERY_KEY.photos(id), context?.previousPhotos);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY.all });
@@ -72,5 +115,7 @@ export const useProfile = (id?: string) => {
     isUploadingPhoto,
     setMainPhoto,
     isSettingMainPhoto,
+    deletePhoto,
+    isDeletingPhoto,
   };
 };
