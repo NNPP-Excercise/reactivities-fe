@@ -6,9 +6,9 @@ import {
   Paper,
   TextField,
   Typography,
-  CircularProgress,
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
+import { LoadingWrapper } from "@/shared/components/IsLoadinWrapper";
 
 type Props = {};
 
@@ -76,77 +76,67 @@ export default function ActivityForm({}: Props) {
 
   console.log(formValues);
 
-  // Show loading spinner while fetching activity data for edit mode
-  if (isEdit && isLoadingActivity) {
-    return (
-      <Paper sx={{ borderRadius: 3, padding: 3, textAlign: "center" }}>
-        <CircularProgress />
-        <Typography variant="body1" sx={{ mt: 2 }}>
-          Loading activity data...
-        </Typography>
-      </Paper>
-    );
-  }
-
   return (
-    <Paper sx={{ borderRadius: 3, padding: 3 }}>
-      <Typography variant="h5" gutterBottom color="primary">
-        {isEdit ? "Edit activity" : "Create activity"}
-      </Typography>
-      <Box
-        component="form"
-        display="flex"
-        flexDirection="column"
-        gap={3}
-        onSubmit={handleSubmit}
-      >
-        <TextField
-          name="title"
-          label="Title"
-          value={formValues.title}
-          onChange={handleInputChange}
-        />
-        <TextField
-          name="description"
-          label="Description"
-          multiline
-          rows={3}
-          value={formValues.description}
-          onChange={handleInputChange}
-        />
-        <TextField
-          name="category"
-          label="Category"
-          value={formValues.category}
-          onChange={handleInputChange}
-        />
-        <TextField
-          name="date"
-          label="Date"
-          type="date"
-          value={formValues.date}
-          onChange={handleInputChange}
-        />
-        <TextField
-          name="city"
-          label="City"
-          value={formValues.city}
-          onChange={handleInputChange}
-          disabled={isEdit}
-        />
-        <TextField
-          name="venue"
-          label="Venue"
-          value={formValues.venue}
-          onChange={handleInputChange}
-        />
-        <Box display="flex" justifyContent="end" gap={3}>
-          <Button color="inherit">Cancel</Button>
-          <Button type="submit" color="success" variant="contained">
-            Submit
-          </Button>
+    <LoadingWrapper loading={isEdit && isLoadingActivity} loadingText="Loading activity data..." variant="overlay">
+      <Paper sx={{ borderRadius: 3, padding: 3 }}>
+        <Typography variant="h5" gutterBottom color="primary">
+          {isEdit ? "Edit activity" : "Create activity"}
+        </Typography>
+        <Box
+          component="form"
+          display="flex"
+          flexDirection="column"
+          gap={3}
+          onSubmit={handleSubmit}
+        >
+          <TextField
+            name="title"
+            label="Title"
+            value={formValues.title}
+            onChange={handleInputChange}
+          />
+          <TextField
+            name="description"
+            label="Description"
+            multiline
+            rows={3}
+            value={formValues.description}
+            onChange={handleInputChange}
+          />
+          <TextField
+            name="category"
+            label="Category"
+            value={formValues.category}
+            onChange={handleInputChange}
+          />
+          <TextField
+            name="date"
+            label="Date"
+            type="date"
+            value={formValues.date}
+            onChange={handleInputChange}
+          />
+          <TextField
+            name="city"
+            label="City"
+            value={formValues.city}
+            onChange={handleInputChange}
+            disabled={isEdit}
+          />
+          <TextField
+            name="venue"
+            label="Venue"
+            value={formValues.venue}
+            onChange={handleInputChange}
+          />
+          <Box display="flex" justifyContent="end" gap={3}>
+            <Button color="inherit">Cancel</Button>
+            <Button type="submit" color="success" variant="contained">
+              Submit
+            </Button>
+          </Box>
         </Box>
-      </Box>
-    </Paper>
+      </Paper>
+    </LoadingWrapper>
   );
 }
